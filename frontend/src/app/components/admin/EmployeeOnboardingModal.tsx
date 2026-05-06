@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { X, Plus, Trash2, CheckCircle2, Clock, Circle, FileText, BookOpen } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
+import { ConfirmButton } from '../ui/ConfirmButton';
 import { EmployeeRow } from './EmployeesPage';
 
 interface OnboardingTask {
@@ -107,17 +109,17 @@ export function EmployeeOnboardingModal({ employee, onClose }: Props) {
       await loadData();
       setShowCoursePicker(false);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
   const handleRemoveCourse = async (courseId: number) => {
-    if (!confirm('Снять назначение курса?')) return;
     try {
       await apiClient.delete(`/api/employees/${employee.employee_id}/courses/${courseId}`);
       await loadData();
+      toast.success('Курс снят');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
@@ -131,18 +133,19 @@ export function EmployeeOnboardingModal({ employee, onClose }: Props) {
       });
       await loadData();
       setShowTaskPicker(false);
+      toast.success('Задача назначена');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
   const handleRemoveTask = async (taskId: number) => {
-    if (!confirm('Удалить задачу у сотрудника?')) return;
     try {
       await apiClient.delete(`/api/employees/${employee.employee_id}/tasks/${taskId}`);
       await loadData();
+      toast.success('Задача удалена');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
@@ -155,18 +158,19 @@ export function EmployeeOnboardingModal({ employee, onClose }: Props) {
       });
       await loadData();
       setShowDocPicker(false);
+      toast.success('Документ назначен');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
   const handleRemoveDoc = async (docId: number) => {
-    if (!confirm('Удалить документ у сотрудника?')) return;
     try {
       await apiClient.delete(`/api/employees/${employee.employee_id}/documents/${docId}`);
       await loadData();
+      toast.success('Документ удалён');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
@@ -291,12 +295,12 @@ export function EmployeeOnboardingModal({ employee, onClose }: Props) {
                             {t.due_date && ` · до ${new Date(t.due_date).toLocaleDateString('ru-RU')}`}
                           </p>
                         </div>
-                        <button
-                          onClick={() => handleRemoveTask(t.task_id)}
+                        <ConfirmButton
+                          onConfirm={() => handleRemoveTask(t.task_id)}
                           className="p-1.5 rounded text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </ConfirmButton>
                       </div>
                     ))
                   )}
@@ -388,12 +392,12 @@ export function EmployeeOnboardingModal({ employee, onClose }: Props) {
                             {d.status === 'signed' ? 'Подписан' : 'Ожидает подписи'}
                           </p>
                         </div>
-                        <button
-                          onClick={() => handleRemoveDoc(d.document_id)}
+                        <ConfirmButton
+                          onConfirm={() => handleRemoveDoc(d.document_id)}
                           className="p-1.5 rounded text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </ConfirmButton>
                       </div>
                     ))
                   )}
@@ -480,12 +484,12 @@ export function EmployeeOnboardingModal({ employee, onClose }: Props) {
                               {c.total_topics != null && ` · ${c.completed_topics ?? 0}/${c.total_topics} тем`}
                             </p>
                           </div>
-                          <button
-                            onClick={() => handleRemoveCourse(c.course_id)}
+                          <ConfirmButton
+                            onConfirm={() => handleRemoveCourse(c.course_id)}
                             className="p-1.5 rounded text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
-                          </button>
+                          </ConfirmButton>
                         </div>
                       );
                     })

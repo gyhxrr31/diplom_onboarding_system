@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Plus, Trash2, Play, ChevronDown, ChevronUp } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
+import { ConfirmButton } from '../ui/ConfirmButton';
 import { OnboardingPlan } from '../../App';
 
 interface OnboardingTask {
@@ -85,7 +87,7 @@ export function OnboardingPlansPage() {
   };
 
   const handleCreate = async () => {
-    if (!form.name.trim()) return alert('Введите название плана');
+    if (!form.name.trim()) { toast.error('Введите название плана'); return; }
     try {
       await apiClient.post('/api/onboarding-plans/', {
         name: form.name,
@@ -98,32 +100,33 @@ export function OnboardingPlansPage() {
       setForm({ name: '', description: '', duration_days: 90, position_id: '', department_id: '', tasks: [] });
       setShowForm(false);
       await loadAll();
+      toast.success('План создан');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
   const handleDelete = async (planId: number) => {
-    if (!confirm('Удалить план?')) return;
     try {
       await apiClient.delete(`/api/onboarding-plans/${planId}`);
       await loadAll();
+      toast.success('План удалён');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
   const handleApply = async (planId: number, employeeId: string) => {
-    if (!employeeId) return alert('Выберите сотрудника');
+    if (!employeeId) { toast.error('Выберите сотрудника'); return; }
     try {
       const result = await apiClient.post<{ assigned_tasks: number }>(
         `/api/onboarding-plans/${planId}/apply/${employeeId}`,
         {}
       );
-      alert(`Назначено задач: ${result.assigned_tasks}`);
+      toast.success(`Назначено задач: ${result.assigned_tasks}`);
       setApplyState(null);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
@@ -316,12 +319,12 @@ export function OnboardingPlansPage() {
                       <ChevronDown className="w-4 h-4" />
                     )}
                   </button>
-                  <button
-                    onClick={() => handleDelete(plan.plan_id)}
+                  <ConfirmButton
+                    onConfirm={() => handleDelete(plan.plan_id)}
                     className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </ConfirmButton>
                 </div>
               </div>
 

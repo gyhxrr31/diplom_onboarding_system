@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Plus, Pencil, Trash2, UserCog, ShieldCheck, Shield, User as UserIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
+import { ConfirmButton } from '../ui/ConfirmButton';
 
 interface Employee {
   employee_id: number;
@@ -103,12 +105,12 @@ export function UsersPage() {
   };
 
   const handleDelete = async (userId: number) => {
-    if (!confirm('Удалить пользователя? Это действие необратимо.')) return;
     try {
       await apiClient.delete(`/api/users/${userId}`);
       await loadAll();
+      toast.success('Пользователь удалён');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка удаления');
+      toast.error(err instanceof Error ? err.message : 'Ошибка удаления');
     }
   };
 
@@ -301,12 +303,12 @@ export function UsersPage() {
                             >
                               <Pencil className="w-4 h-4" />
                             </button>
-                            <button
-                              onClick={() => handleDelete(u.user_id)}
+                            <ConfirmButton
+                              onConfirm={() => handleDelete(u.user_id)}
                               className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                             >
                               <Trash2 className="w-4 h-4" />
-                            </button>
+                            </ConfirmButton>
                           </div>
                         </td>
                       </motion.tr>

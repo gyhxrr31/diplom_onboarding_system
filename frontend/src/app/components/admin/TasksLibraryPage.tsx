@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Plus, Pencil, Trash2, CheckSquare, Tag, ChevronDown, ChevronRight, X, Check } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
+import { ConfirmButton } from '../ui/ConfirmButton';
 
 interface Category {
   category_id: number;
@@ -97,12 +99,12 @@ export function TasksLibraryPage() {
   };
 
   const handleDelete = async (taskId: number) => {
-    if (!confirm('Удалить задачу из библиотеки?')) return;
     try {
       await apiClient.delete(`/api/onboarding-tasks/${taskId}`);
       await loadAll();
+      toast.success('Задача удалена');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка удаления');
+      toast.error(err instanceof Error ? err.message : 'Ошибка удаления');
     }
   };
 
@@ -130,19 +132,19 @@ export function TasksLibraryPage() {
       setCatFormMode(null);
       await loadAll();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     } finally {
       setCatSaving(false);
     }
   };
 
   const handleDeleteCat = async (id: number) => {
-    if (!confirm('Удалить категорию?')) return;
     try {
       await apiClient.delete(`/api/task-categories/${id}`);
       await loadAll();
+      toast.success('Категория удалена');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
@@ -199,9 +201,9 @@ export function TasksLibraryPage() {
                       <button onClick={() => openEditCat(c)} className="text-slate-400 hover:text-indigo-500">
                         <Pencil className="w-3 h-3" />
                       </button>
-                      <button onClick={() => handleDeleteCat(c.category_id)} className="text-slate-400 hover:text-red-500">
+                      <ConfirmButton onConfirm={() => handleDeleteCat(c.category_id)} className="text-slate-400 hover:text-red-500">
                         <X className="w-3 h-3" />
-                      </button>
+                      </ConfirmButton>
                     </>
                   )}
                 </div>
@@ -391,12 +393,12 @@ export function TasksLibraryPage() {
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
-                  <button
-                    onClick={() => handleDelete(task.task_id)}
+                  <ConfirmButton
+                    onConfirm={() => handleDelete(task.task_id)}
                     className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </ConfirmButton>
                 </div>
               </motion.div>
             ))

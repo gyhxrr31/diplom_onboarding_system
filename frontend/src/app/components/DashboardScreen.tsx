@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   LogOut,
@@ -111,7 +112,7 @@ export function DashboardScreen({ employee, onLogout }: DashboardScreenProps) {
       );
       await loadTasks();
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Ошибка при обновлении статуса задачи.');
+      toast.error(error instanceof Error ? error.message : 'Ошибка при обновлении статуса задачи.');
     }
   };
 
@@ -179,7 +180,7 @@ export function DashboardScreen({ employee, onLogout }: DashboardScreenProps) {
       );
       await loadDocuments();
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Ошибка при обновлении статуса документа.');
+      toast.error(error instanceof Error ? error.message : 'Ошибка при обновлении статуса документа.');
     }
   };
 

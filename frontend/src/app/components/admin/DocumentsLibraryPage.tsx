@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { Plus, Pencil, Trash2, FileText, Upload, ExternalLink } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
+import { ConfirmButton } from '../ui/ConfirmButton';
 
 interface DocumentRow {
   document_id: number;
@@ -96,12 +98,12 @@ export function DocumentsLibraryPage() {
   };
 
   const handleDelete = async (docId: number) => {
-    if (!confirm('Удалить документ из библиотеки?')) return;
     try {
       await apiClient.delete(`/api/documents/${docId}`);
       await loadDocs();
+      toast.success('Документ удалён');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка удаления');
+      toast.error(err instanceof Error ? err.message : 'Ошибка удаления');
     }
   };
 
@@ -269,12 +271,12 @@ export function DocumentsLibraryPage() {
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
-                  <button
-                    onClick={() => handleDelete(doc.document_id)}
+                  <ConfirmButton
+                    onConfirm={() => handleDelete(doc.document_id)}
                     className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </ConfirmButton>
                 </div>
               </motion.div>
             ))

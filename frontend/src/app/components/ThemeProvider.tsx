@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { Toaster } from 'sonner';
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -59,6 +60,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
     <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme }}>
       {children}
+      <Toaster richColors position="top-right" theme={resolvedTheme} />
     </ThemeContext.Provider>
   );
 }

@@ -46,9 +46,20 @@ export function TasksList({ tasks, onUpdateStatus }: TasksListProps) {
     }
   };
 
+  const sorted = [...tasks].sort((a, b) => {
+    if (a.status === 'completed' && b.status !== 'completed') return 1;
+    if (a.status !== 'completed' && b.status === 'completed') return -1;
+    const aOver = isOverdue(a), bOver = isOverdue(b);
+    if (aOver && !bOver) return -1;
+    if (!aOver && bOver) return 1;
+    if (a.status === 'in_progress' && b.status !== 'in_progress') return -1;
+    if (a.status !== 'in_progress' && b.status === 'in_progress') return 1;
+    return 0;
+  });
+
   return (
     <div className="space-y-4">
-      {tasks.map((task, index) => (
+      {sorted.map((task, index) => (
         <motion.div
           key={task.task_id}
           initial={{ opacity: 0, x: -20 }}
@@ -112,6 +123,11 @@ export function TasksList({ tasks, onUpdateStatus }: TasksListProps) {
                 </div>
               )}
 
+              {task.comment && (
+                <div className="mt-2 text-sm text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50 rounded-lg px-3 py-2 border-l-2 border-slate-300 dark:border-slate-600 italic">
+                  {task.comment}
+                </div>
+              )}
               {task.completed_at && (
                 <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400 mt-2">
                   <CheckCircle2 className="w-4 h-4" />

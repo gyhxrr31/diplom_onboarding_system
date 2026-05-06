@@ -8,7 +8,9 @@ import {
   Trash2,
   User,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
+import { ConfirmButton } from '../ui/ConfirmButton';
 import { EmployeeFormModal } from './EmployeeFormModal';
 import { EmployeeOnboardingModal } from './EmployeeOnboardingModal';
 
@@ -99,25 +101,26 @@ export function EmployeesPage() {
   };
 
   const handleDeleteOne = async (emp: EmployeeRow) => {
-    if (!confirm(`Удалить сотрудника ${emp.first_name} ${emp.last_name}?`)) return;
     try {
       await apiClient.delete(`/api/employees/${emp.employee_id}`);
       await loadAll();
       setSelectedIds((prev) => { const n = new Set(prev); n.delete(emp.employee_id); return n; });
+      toast.success(`${emp.first_name} ${emp.last_name} удалён`);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка удаления');
+      toast.error(err instanceof Error ? err.message : 'Ошибка удаления');
     }
   };
 
   const handleDeleteSelected = async () => {
-    if (!confirm(`Удалить ${selectedIds.size} сотрудников?`)) return;
     setDeleting(true);
     try {
       await Promise.all([...selectedIds].map((id) => apiClient.delete(`/api/employees/${id}`)));
+      const count = selectedIds.size;
       setSelectedIds(new Set());
       await loadAll();
+      toast.success(`Удалено сотрудников: ${count}`);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка удаления');
+      toast.error(err instanceof Error ? err.message : 'Ошибка удаления');
     } finally {
       setDeleting(false);
     }
@@ -138,14 +141,14 @@ export function EmployeesPage() {
         </div>
         <div className="flex gap-2">
           {selectedIds.size > 0 && (
-            <button
-              onClick={handleDeleteSelected}
-              disabled={deleting}
+            <ConfirmButton
+              onConfirm={handleDeleteSelected}
               className="flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg transition-colors text-sm"
+              confirmLabel={`Удалить ${selectedIds.size}?`}
             >
-              <Trash2 className="w-4 h-4" />
-              Удалить ({selectedIds.size})
-            </button>
+              <><Trash2 className="w-4 h-4" />
+              Удалить ({selectedIds.size})</>
+            </ConfirmButton>
           )}
           <button
             onClick={() => { setEditEmployee(null); setShowForm(true); }}
@@ -249,13 +252,12 @@ export function EmployeesPage() {
                           >
                             <ListChecks className="w-4 h-4" />
                           </button>
-                          <button
-                            onClick={() => handleDeleteOne(emp)}
+                          <ConfirmButton
+                            onConfirm={() => handleDeleteOne(emp)}
                             className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                            title="Удалить"
                           >
                             <Trash2 className="w-4 h-4" />
-                          </button>
+                          </ConfirmButton>
                         </div>
                       </td>
                     </motion.tr>

@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Pencil, Trash2, BookOpen, ChevronDown, ChevronRight, PlayCircle, FileText, X, Check, Link } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
+import { ConfirmButton } from '../ui/ConfirmButton';
 
 interface TopicVideo {
   video_id: number;
@@ -87,12 +89,12 @@ export function CoursesPage() {
   };
 
   const handleDeleteCourse = async (courseId: number) => {
-    if (!confirm('Удалить курс?')) return;
     try {
       await apiClient.delete(`/api/courses/${courseId}`);
       await loadCourses();
+      toast.success('Курс удалён');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
@@ -203,12 +205,12 @@ export function CoursesPage() {
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
-                  <button
-                    onClick={() => handleDeleteCourse(course.course_id)}
+                  <ConfirmButton
+                    onConfirm={() => handleDeleteCourse(course.course_id)}
                     className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                  </ConfirmButton>
                 </div>
               </div>
 
@@ -275,19 +277,19 @@ function CourseTopicsEditor({ course, onRefresh }: { course: Course; onRefresh: 
       setEditingTopic(null);
       onRefresh();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     } finally {
       setSavingTopic(false);
     }
   };
 
   const handleDeleteTopic = async (topicId: number) => {
-    if (!confirm('Удалить тему?')) return;
     try {
       await apiClient.delete(`/api/courses/topics/${topicId}`);
       onRefresh();
+      toast.success('Тема удалена');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
@@ -305,8 +307,9 @@ function CourseTopicsEditor({ course, onRefresh }: { course: Course; onRefresh: 
       });
       setVideoForms((prev) => ({ ...prev, [topicId]: null }));
       onRefresh();
+      toast.success('Видео добавлено');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     } finally {
       setSavingVideo(null);
     }
@@ -317,7 +320,7 @@ function CourseTopicsEditor({ course, onRefresh }: { course: Course; onRefresh: 
       await apiClient.delete(`/api/courses/topics/${topicId}/videos/${videoId}`);
       onRefresh();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Ошибка');
+      toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
 
@@ -344,9 +347,9 @@ function CourseTopicsEditor({ course, onRefresh }: { course: Course; onRefresh: 
             <button onClick={() => openEditTopic(topic)} className="p-1.5 rounded text-slate-400 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors flex-shrink-0">
               <Pencil className="w-3.5 h-3.5" />
             </button>
-            <button onClick={() => handleDeleteTopic(topic.topic_id)} className="p-1.5 rounded text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors flex-shrink-0">
+            <ConfirmButton onConfirm={() => handleDeleteTopic(topic.topic_id)} className="p-1.5 rounded text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors flex-shrink-0">
               <Trash2 className="w-3.5 h-3.5" />
-            </button>
+            </ConfirmButton>
           </div>
 
           <AnimatePresence>
@@ -373,9 +376,9 @@ function CourseTopicsEditor({ course, onRefresh }: { course: Course; onRefresh: 
                     >
                       {v.title}
                     </button>
-                    <button onClick={() => handleDeleteVideo(topic.topic_id, v.video_id)} className="p-1 rounded text-slate-400 hover:text-red-500 transition-colors flex-shrink-0">
+                    <ConfirmButton onConfirm={() => handleDeleteVideo(topic.topic_id, v.video_id)} className="p-1 rounded text-slate-400 hover:text-red-500 transition-colors flex-shrink-0">
                       <X className="w-3 h-3" />
-                    </button>
+                    </ConfirmButton>
                   </div>
                 ))}
 
