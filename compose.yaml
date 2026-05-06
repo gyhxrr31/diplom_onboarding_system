@@ -28,6 +28,8 @@ services:
       POSTGRES_HOST: db
     ports:
       - "8000:8000"
+    volumes:
+      - uploads_data:/app/uploads
 
   frontend:
     build:
@@ -43,3 +45,4 @@ services:
 
 volumes:
   postgres_data:
+  uploads_data:

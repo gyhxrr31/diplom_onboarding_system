@@ -12,3 +12,8 @@ from app.models.reminder import Reminder
 from app.models.course import Course
 from app.models.course_topic import CourseTopic
 from app.models.topic_video import TopicVideo
+from app.models.user import User
+from app.models.onboarding_plan import OnboardingPlan
+from app.models.plan_task import PlanTask
+from app.models.employee_course import EmployeeCourse
+from app.models.topic_progress import TopicProgress

@@ -7,6 +7,7 @@ from pydantic import BaseModel, EmailStr
 class EmployeeBase(BaseModel):
     first_name: str
     last_name: str
+    middle_name: Optional[str] = None
     email: EmailStr
     phone: Optional[str] = None
     hire_date: Optional[date] = None

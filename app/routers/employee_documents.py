@@ -51,3 +51,14 @@ async def update_employee_document(
     if not doc:
         raise HTTPException(status_code=404, detail="Документ не найден")
     return doc
+
+
+@router.delete("/{employee_id}/documents/{document_id}", status_code=204)
+async def remove_employee_document(
+    employee_id: int,
+    document_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    result = await services.delete_employee_document(db, employee_id, document_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Документ не найден")

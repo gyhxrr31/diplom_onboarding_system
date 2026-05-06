@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     AUTH_PASSWORD: str = "admin123"
     AUTH_TOKEN: str = "onboarding-dev-token"
 
+    JWT_SECRET_KEY: str = "change-me-in-production-secret-key-minimum-32-chars"
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 480
+
     @property
     def db_url(self) -> str:
         if self.DB_URL:

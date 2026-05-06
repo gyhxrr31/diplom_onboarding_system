@@ -44,6 +44,7 @@ from app.services.employee_task import (
     get_employee_tasks,
     assign_task_to_employee,
     update_employee_task,
+    delete_employee_task,
 )
 from app.services.document import (
     get_all_documents,
@@ -56,6 +57,7 @@ from app.services.employee_document import (
     get_employee_documents,
     assign_document_to_employee,
     update_employee_document,
+    delete_employee_document,
 )
 from app.services.reminder import (
     get_all_reminders,
@@ -63,6 +65,14 @@ from app.services.reminder import (
     create_reminder,
     update_reminder,
     delete_reminder,
+)
+from app.services.user import (
+    get_all_users,
+    get_user_by_id,
+    get_user_by_username,
+    create_user,
+    update_user,
+    delete_user,
 )
 from app.services.course import (
     get_all_courses,
@@ -75,4 +85,19 @@ from app.services.course import (
     delete_topic,
     add_video_to_topic,
     delete_topic_video,
+)
+from app.services.onboarding_plan import (
+    get_all_plans,
+    get_plan_by_id,
+    create_plan,
+    update_plan,
+    delete_plan,
+    apply_plan_to_employee,
+)
+from app.services.employee_course import (
+    assign_course,
+    get_employee_courses,
+    complete_topic,
+    check_course_completion,
+    unassign_course,
 )

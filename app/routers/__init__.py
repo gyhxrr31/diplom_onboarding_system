@@ -11,4 +11,7 @@ from app.routers import (
     documents,
     employee_documents,
     reminders,
+    users,
+    onboarding_plans,
+    employee_courses,
 )

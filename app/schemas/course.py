@@ -1,11 +1,11 @@
 from typing import List, Optional
 
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel
 
 
 class TopicVideoBase(BaseModel):
     title: str
-    video_url: HttpUrl
+    video_url: str
 
 
 class TopicVideoCreate(TopicVideoBase):

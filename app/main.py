@@ -1,6 +1,9 @@
+import os
 import uvicorn
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 
 from app.routers import (
     auth,
@@ -15,15 +18,19 @@ from app.routers import (
     documents,
     employee_documents,
     reminders,
+    users,
+    onboarding_plans,
+    employee_courses,
 )
 import app.models  # noqa: F401
 from app.database import Base, engine
 from app.security import require_auth
+from app.config import settings
 
 app = FastAPI(
     title="Onboarding API",
     description="API системы онбординга сотрудников",
-    version="1.0.0",
+    version="2.0.0",
 )
 
 app.add_middleware(
@@ -35,16 +42,32 @@ app.add_middleware(
 )
 
 
+UPLOAD_DIR = "/app/uploads"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+
+
 @app.on_event("startup")
 async def startup():
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
+        # Idempotent column additions for existing databases
+        await connection.execute(text(
+            "ALTER TABLE employees ADD COLUMN IF NOT EXISTS middle_name VARCHAR(50)"
+        ))
+
+    from app.database import async_session
+    from app.services.user import ensure_admin_exists
+
+    async with async_session() as session:
+        await ensure_admin_exists(session, settings.AUTH_USERNAME, settings.AUTH_PASSWORD)
 
 
+app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
 app.include_router(
-    auth.router,
-    prefix="/api/auth",
-    tags=["Auth"],
+    users.router,
+    prefix="/api/users",
+    tags=["Users"],
 )
 app.include_router(
     courses.router,
@@ -110,6 +133,18 @@ app.include_router(
     reminders.router,
     prefix="/api/reminders",
     tags=["Reminders"],
+    dependencies=[Depends(require_auth)],
+)
+app.include_router(
+    onboarding_plans.router,
+    prefix="/api/onboarding-plans",
+    tags=["Onboarding Plans"],
+    dependencies=[Depends(require_auth)],
+)
+app.include_router(
+    employee_courses.router,
+    prefix="/api/employees",
+    tags=["Employee Courses"],
     dependencies=[Depends(require_auth)],
 )
 

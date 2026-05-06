@@ -46,3 +46,14 @@ async def update_employee_task(
     if not task:
         raise HTTPException(status_code=404, detail="Задача не найдена")
     return task
+
+
+@router.delete("/{employee_id}/tasks/{task_id}", status_code=204)
+async def remove_employee_task(
+    employee_id: int,
+    task_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    result = await services.delete_employee_task(db, employee_id, task_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Задача не найдена")

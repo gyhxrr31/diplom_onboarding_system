@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 class ReminderBase(BaseModel):
     task_id: int
+    employee_id: Optional[int] = None
     reminder_date: datetime
     message: Optional[str] = None
 

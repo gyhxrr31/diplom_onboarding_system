@@ -38,8 +38,7 @@ async def create_course(db: AsyncSession, data: CourseCreate) -> Course:
     course = Course(**data.model_dump())
     db.add(course)
     await db.flush()
-    await db.refresh(course)
-    return course
+    return await get_course_by_id(db, course.course_id)
 
 
 async def update_course(
@@ -51,8 +50,7 @@ async def update_course(
     for key, value in data.model_dump().items():
         setattr(course, key, value)
     await db.flush()
-    await db.refresh(course)
-    return course
+    return await get_course_by_id(db, course_id)
 
 
 async def delete_course(db: AsyncSession, course_id: int) -> bool:
@@ -81,8 +79,7 @@ async def create_topic(
     topic = CourseTopic(course_id=course_id, **data.model_dump())
     db.add(topic)
     await db.flush()
-    await db.refresh(topic)
-    return topic
+    return await get_topic_by_id(db, topic.topic_id)
 
 
 async def update_topic(
@@ -94,8 +91,7 @@ async def update_topic(
     for key, value in data.model_dump().items():
         setattr(topic, key, value)
     await db.flush()
-    await db.refresh(topic)
-    return topic
+    return await get_topic_by_id(db, topic_id)
 
 
 async def delete_topic(db: AsyncSession, topic_id: int) -> bool:
