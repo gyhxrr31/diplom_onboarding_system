@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Plus, Pencil, Trash2, UserCog, ShieldCheck, Shield, User as UserIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
-import { ConfirmButton } from '../ui/ConfirmButton';
+import { ConfirmModal } from '../ui/ConfirmModal';
 
 interface Employee {
   employee_id: number;
@@ -38,6 +38,7 @@ export function UsersPage() {
   const [form, setForm] = useState({ username: '', password: '', role: 'employee', employee_id: '', is_active: true });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [confirmModal, setConfirmModal] = useState<{ title: string; onConfirm: () => void } | null>(null);
 
   useEffect(() => {
     loadAll();
@@ -105,11 +106,12 @@ export function UsersPage() {
   };
 
   const handleDelete = async (userId: number) => {
+    setUsers((prev) => prev.filter((u) => u.user_id !== userId));
     try {
       await apiClient.delete(`/api/users/${userId}`);
-      await loadAll();
       toast.success('Пользователь удалён');
     } catch (err) {
+      await loadAll();
       toast.error(err instanceof Error ? err.message : 'Ошибка удаления');
     }
   };
@@ -303,12 +305,12 @@ export function UsersPage() {
                             >
                               <Pencil className="w-4 h-4" />
                             </button>
-                            <ConfirmButton
-                              onConfirm={() => handleDelete(u.user_id)}
+                            <button
+                              onClick={() => setConfirmModal({ title: `Удалить пользователя «${u.username}»?`, onConfirm: () => handleDelete(u.user_id) })}
                               className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                             >
                               <Trash2 className="w-4 h-4" />
-                            </ConfirmButton>
+                            </button>
                           </div>
                         </td>
                       </motion.tr>
@@ -320,6 +322,13 @@ export function UsersPage() {
           )}
         </div>
       )}
+      <ConfirmModal
+        open={!!confirmModal}
+        title={confirmModal?.title ?? ''}
+        confirmLabel="Удалить"
+        onConfirm={() => { confirmModal?.onConfirm(); setConfirmModal(null); }}
+        onCancel={() => setConfirmModal(null)}
+      />
     </div>
   );
 }

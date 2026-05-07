@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Plus, Pencil, Trash2, Building2, Briefcase, Check, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
-import { ConfirmButton } from '../ui/ConfirmButton';
+import { ConfirmModal } from '../ui/ConfirmModal';
 
 interface Department {
   department_id: number;
@@ -24,6 +24,7 @@ function SimpleList<T extends { name: string; description?: string }>({
   idKey,
   apiBase,
   emptyLabel,
+  onDelete,
   onReload,
 }: {
   title: string;
@@ -32,6 +33,7 @@ function SimpleList<T extends { name: string; description?: string }>({
   idKey: keyof T;
   apiBase: string;
   emptyLabel: string;
+  onDelete: (id: unknown) => void;
   onReload: () => void | Promise<void>;
 }) {
   const [showForm, setShowForm] = useState(false);
@@ -39,6 +41,7 @@ function SimpleList<T extends { name: string; description?: string }>({
   const [form, setForm] = useState({ name: '', description: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [confirmModal, setConfirmModal] = useState<{ title: string; id: unknown } | null>(null);
 
   const openCreate = () => {
     setEditItem(null);
@@ -74,12 +77,14 @@ function SimpleList<T extends { name: string; description?: string }>({
     }
   };
 
-  const handleDelete = async (id: unknown) => {
+  const handleDeleteConfirmed = async (id: unknown) => {
+    onDelete(id);
+    setConfirmModal(null);
     try {
       await apiClient.delete(`${apiBase}/${id}`);
-      await onReload();
       toast.success('Запись удалена');
     } catch (err) {
+      await onReload();
       toast.error(err instanceof Error ? err.message : 'Ошибка удаления');
     }
   };
@@ -187,17 +192,24 @@ function SimpleList<T extends { name: string; description?: string }>({
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
-                <ConfirmButton
-                  onConfirm={() => handleDelete(item[idKey])}
+                <button
+                  onClick={() => setConfirmModal({ title: `Удалить «${item.name}»?`, id: item[idKey] })}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                </ConfirmButton>
+                </button>
               </div>
             </motion.div>
           ))}
         </div>
       )}
+      <ConfirmModal
+        open={!!confirmModal}
+        title={confirmModal?.title ?? ''}
+        confirmLabel="Удалить"
+        onConfirm={() => confirmModal && handleDeleteConfirmed(confirmModal.id)}
+        onCancel={() => setConfirmModal(null)}
+      />
     </div>
   );
 }
@@ -242,6 +254,7 @@ export function DepartmentsPage() {
         idKey="department_id"
         apiBase="/api/departments"
         emptyLabel="Нет подразделений"
+        onDelete={(id) => setDepartments((prev) => prev.filter((d) => d.department_id !== id))}
         onReload={loadAll}
       />
       <SimpleList<Position>
@@ -251,6 +264,7 @@ export function DepartmentsPage() {
         idKey="position_id"
         apiBase="/api/positions"
         emptyLabel="Нет должностей"
+        onDelete={(id) => setPositions((prev) => prev.filter((p) => p.position_id !== id))}
         onReload={loadAll}
       />
     </div>

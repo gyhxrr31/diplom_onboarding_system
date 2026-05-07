@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Plus, Pencil, Trash2, CheckSquare, Tag, ChevronDown, ChevronRight, X, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
-import { ConfirmButton } from '../ui/ConfirmButton';
+import { ConfirmModal } from '../ui/ConfirmModal';
 
 interface Category {
   category_id: number;
@@ -30,6 +30,7 @@ export function TasksLibraryPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const [confirmModal, setConfirmModal] = useState<{ title: string; onConfirm: () => void } | null>(null);
   const [catExpanded, setCatExpanded] = useState(true);
   const [catFormMode, setCatFormMode] = useState<FormMode>(null);
   const [editCat, setEditCat] = useState<Category | null>(null);
@@ -99,11 +100,12 @@ export function TasksLibraryPage() {
   };
 
   const handleDelete = async (taskId: number) => {
+    setTasks((prev) => prev.filter((t) => t.task_id !== taskId));
     try {
       await apiClient.delete(`/api/onboarding-tasks/${taskId}`);
-      await loadAll();
       toast.success('Задача удалена');
     } catch (err) {
+      await loadAll();
       toast.error(err instanceof Error ? err.message : 'Ошибка удаления');
     }
   };
@@ -139,11 +141,12 @@ export function TasksLibraryPage() {
   };
 
   const handleDeleteCat = async (id: number) => {
+    setCategories((prev) => prev.filter((c) => c.category_id !== id));
     try {
       await apiClient.delete(`/api/task-categories/${id}`);
-      await loadAll();
       toast.success('Категория удалена');
     } catch (err) {
+      await loadAll();
       toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
@@ -201,9 +204,9 @@ export function TasksLibraryPage() {
                       <button onClick={() => openEditCat(c)} className="text-slate-400 hover:text-indigo-500">
                         <Pencil className="w-3 h-3" />
                       </button>
-                      <ConfirmButton onConfirm={() => handleDeleteCat(c.category_id)} className="text-slate-400 hover:text-red-500">
+                      <button onClick={() => setConfirmModal({ title: `Удалить категорию «${c.name}»?`, onConfirm: () => handleDeleteCat(c.category_id) })} className="text-slate-400 hover:text-red-500">
                         <X className="w-3 h-3" />
-                      </ConfirmButton>
+                      </button>
                     </>
                   )}
                 </div>
@@ -393,18 +396,25 @@ export function TasksLibraryPage() {
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
-                  <ConfirmButton
-                    onConfirm={() => handleDelete(task.task_id)}
+                  <button
+                    onClick={() => setConfirmModal({ title: `Удалить задачу «${task.title}»?`, onConfirm: () => handleDelete(task.task_id) })}
                     className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </ConfirmButton>
+                  </button>
                 </div>
               </motion.div>
             ))
           )}
         </div>
       )}
+      <ConfirmModal
+        open={!!confirmModal}
+        title={confirmModal?.title ?? ''}
+        confirmLabel="Удалить"
+        onConfirm={() => { confirmModal?.onConfirm(); setConfirmModal(null); }}
+        onCancel={() => setConfirmModal(null)}
+      />
     </div>
   );
 }

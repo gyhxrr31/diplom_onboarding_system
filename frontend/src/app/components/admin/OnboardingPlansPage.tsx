@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Trash2, Play, ChevronDown, ChevronUp } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
-import { ConfirmButton } from '../ui/ConfirmButton';
+import { ConfirmModal } from '../ui/ConfirmModal';
 import { OnboardingPlan } from '../../App';
 
 interface OnboardingTask {
@@ -32,6 +32,7 @@ export function OnboardingPlansPage() {
   const [showForm, setShowForm] = useState(false);
   const [expandedPlan, setExpandedPlan] = useState<number | null>(null);
   const [applyState, setApplyState] = useState<{ planId: number; employeeId: string } | null>(null);
+  const [confirmModal, setConfirmModal] = useState<{ title: string; onConfirm: () => void } | null>(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -107,11 +108,12 @@ export function OnboardingPlansPage() {
   };
 
   const handleDelete = async (planId: number) => {
+    setPlans((prev) => prev.filter((p) => p.plan_id !== planId));
     try {
       await apiClient.delete(`/api/onboarding-plans/${planId}`);
-      await loadAll();
       toast.success('План удалён');
     } catch (err) {
+      await loadAll();
       toast.error(err instanceof Error ? err.message : 'Ошибка');
     }
   };
@@ -319,12 +321,12 @@ export function OnboardingPlansPage() {
                       <ChevronDown className="w-4 h-4" />
                     )}
                   </button>
-                  <ConfirmButton
-                    onConfirm={() => handleDelete(plan.plan_id)}
+                  <button
+                    onClick={() => setConfirmModal({ title: `Удалить план «${plan.name}»?`, onConfirm: () => handleDelete(plan.plan_id) })}
                     className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </ConfirmButton>
+                  </button>
                 </div>
               </div>
 
@@ -356,6 +358,13 @@ export function OnboardingPlansPage() {
           ))
         )}
       </div>
+      <ConfirmModal
+        open={!!confirmModal}
+        title={confirmModal?.title ?? ''}
+        confirmLabel="Удалить"
+        onConfirm={() => { confirmModal?.onConfirm(); setConfirmModal(null); }}
+        onCancel={() => setConfirmModal(null)}
+      />
     </div>
   );
 }

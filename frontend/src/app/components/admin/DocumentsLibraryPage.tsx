@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Plus, Pencil, Trash2, FileText, Upload, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
-import { ConfirmButton } from '../ui/ConfirmButton';
+import { ConfirmModal } from '../ui/ConfirmModal';
 
 interface DocumentRow {
   document_id: number;
@@ -24,6 +24,7 @@ export function DocumentsLibraryPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [confirmModal, setConfirmModal] = useState<{ title: string; onConfirm: () => void } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -98,11 +99,12 @@ export function DocumentsLibraryPage() {
   };
 
   const handleDelete = async (docId: number) => {
+    setDocuments((prev) => prev.filter((d) => d.document_id !== docId));
     try {
       await apiClient.delete(`/api/documents/${docId}`);
-      await loadDocs();
       toast.success('Документ удалён');
     } catch (err) {
+      await loadDocs();
       toast.error(err instanceof Error ? err.message : 'Ошибка удаления');
     }
   };
@@ -271,18 +273,25 @@ export function DocumentsLibraryPage() {
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
-                  <ConfirmButton
-                    onConfirm={() => handleDelete(doc.document_id)}
+                  <button
+                    onClick={() => setConfirmModal({ title: `Удалить «${doc.name}»?`, onConfirm: () => handleDelete(doc.document_id) })}
                     className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </ConfirmButton>
+                  </button>
                 </div>
               </motion.div>
             ))
           )}
         </div>
       )}
+      <ConfirmModal
+        open={!!confirmModal}
+        title={confirmModal?.title ?? ''}
+        confirmLabel="Удалить"
+        onConfirm={() => { confirmModal?.onConfirm(); setConfirmModal(null); }}
+        onCancel={() => setConfirmModal(null)}
+      />
     </div>
   );
 }

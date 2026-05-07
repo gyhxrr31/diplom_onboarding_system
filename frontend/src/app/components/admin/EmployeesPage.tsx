@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiClient } from '../../api/client';
-import { ConfirmButton } from '../ui/ConfirmButton';
+import { ConfirmModal } from '../ui/ConfirmModal';
 import { EmployeeFormModal } from './EmployeeFormModal';
 import { EmployeeOnboardingModal } from './EmployeeOnboardingModal';
 
@@ -48,6 +48,7 @@ export function EmployeesPage() {
   const [onboardingEmployee, setOnboardingEmployee] = useState<EmployeeRow | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [deleting, setDeleting] = useState(false);
+  const [confirmModal, setConfirmModal] = useState<{ title: string; message?: string; onConfirm: () => void } | null>(null);
 
   useEffect(() => {
     loadAll();
@@ -101,25 +102,28 @@ export function EmployeesPage() {
   };
 
   const handleDeleteOne = async (emp: EmployeeRow) => {
+    setEmployees((prev) => prev.filter((e) => e.employee_id !== emp.employee_id));
+    setSelectedIds((prev) => { const n = new Set(prev); n.delete(emp.employee_id); return n; });
     try {
       await apiClient.delete(`/api/employees/${emp.employee_id}`);
-      await loadAll();
-      setSelectedIds((prev) => { const n = new Set(prev); n.delete(emp.employee_id); return n; });
       toast.success(`${emp.first_name} ${emp.last_name} удалён`);
     } catch (err) {
+      await loadAll();
       toast.error(err instanceof Error ? err.message : 'Ошибка удаления');
     }
   };
 
   const handleDeleteSelected = async () => {
+    const ids = [...selectedIds];
+    const count = ids.length;
+    setEmployees((prev) => prev.filter((e) => !selectedIds.has(e.employee_id)));
+    setSelectedIds(new Set());
     setDeleting(true);
     try {
-      await Promise.all([...selectedIds].map((id) => apiClient.delete(`/api/employees/${id}`)));
-      const count = selectedIds.size;
-      setSelectedIds(new Set());
-      await loadAll();
+      await Promise.all(ids.map((id) => apiClient.delete(`/api/employees/${id}`)));
       toast.success(`Удалено сотрудников: ${count}`);
     } catch (err) {
+      await loadAll();
       toast.error(err instanceof Error ? err.message : 'Ошибка удаления');
     } finally {
       setDeleting(false);
@@ -141,14 +145,18 @@ export function EmployeesPage() {
         </div>
         <div className="flex gap-2">
           {selectedIds.size > 0 && (
-            <ConfirmButton
-              onConfirm={handleDeleteSelected}
+            <button
+              onClick={() => setConfirmModal({
+                title: `Удалить ${selectedIds.size} сотрудник${selectedIds.size === 1 ? 'а' : selectedIds.size < 5 ? 'а' : 'ов'}?`,
+                message: 'Это действие необратимо. Все данные удалённых сотрудников будут потеряны.',
+                onConfirm: handleDeleteSelected,
+              })}
+              disabled={deleting}
               className="flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg transition-colors text-sm"
-              confirmLabel={`Удалить ${selectedIds.size}?`}
             >
-              <><Trash2 className="w-4 h-4" />
-              Удалить ({selectedIds.size})</>
-            </ConfirmButton>
+              <Trash2 className="w-4 h-4" />
+              Удалить ({selectedIds.size})
+            </button>
           )}
           <button
             onClick={() => { setEditEmployee(null); setShowForm(true); }}
@@ -252,12 +260,15 @@ export function EmployeesPage() {
                           >
                             <ListChecks className="w-4 h-4" />
                           </button>
-                          <ConfirmButton
-                            onConfirm={() => handleDeleteOne(emp)}
+                          <button
+                            onClick={() => setConfirmModal({
+                              title: `Удалить ${emp.first_name} ${emp.last_name}?`,
+                              onConfirm: () => handleDeleteOne(emp),
+                            })}
                             className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
-                          </ConfirmButton>
+                          </button>
                         </div>
                       </td>
                     </motion.tr>
@@ -286,6 +297,15 @@ export function EmployeesPage() {
           onClose={() => setOnboardingEmployee(null)}
         />
       )}
+
+      <ConfirmModal
+        open={!!confirmModal}
+        title={confirmModal?.title ?? ''}
+        message={confirmModal?.message}
+        confirmLabel="Удалить"
+        onConfirm={() => { confirmModal?.onConfirm(); setConfirmModal(null); }}
+        onCancel={() => setConfirmModal(null)}
+      />
     </div>
   );
 }
